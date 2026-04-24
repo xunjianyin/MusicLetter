@@ -3,190 +3,495 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-    <meta name="description" content="Interactive typography that converts your typing into beautiful animations with musical feedback" />
-    <meta name="keywords" content="music, typography, animation, interactive, creative, web app" />
+    <meta name="description" content="Music Letter — a quiet little place where your typing becomes a song. Turn poems, postcards, and stray thoughts into delicate melodies." />
+    <meta name="keywords" content="music, typography, animation, interactive, creative, composition, poetry, letter, web app" />
     <meta name="author" content="Music Letter" />
-    <meta name="theme-color" content="#7a5cff" />
-    
-    <meta name="preload" content="fonts" />
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    
-    <title>Music Letter - Interactive Typography with Sound</title>
+    <meta name="theme-color" content="#c8986b" />
+
+    <title>Music Letter — type a song</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Playfair+Display:wght@400;600&family=EB+Garamond:wght@400;600&family=Merriweather:wght@400;700&family=Lora:wght@400;600&family=Cormorant+Garamond:wght@400;600&family=DM+Serif+Display&family=Libre+Baskerville:wght@400;700&family=Great+Vibes&family=Pacifico&family=Dancing+Script:wght@400;600&family=Cinzel+Decorative:wght@400;700&family=Playball&family=Lobster&family=Sacramento&family=Amatic+SC:wght@400;700&family=Caveat:wght@400;600&family=Abril+Fatface&family=Berkshire+Swash&family=Shadows+Into+Light&family=Indie+Flower&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=10" />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital@0;1&family=Merriweather&family=Lora:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Serif+Display&family=Libre+Baskerville&family=Great+Vibes&family=Pacifico&family=Dancing+Script&family=Cinzel+Decorative:wght@400;700&family=Playball&family=Lobster&family=Sacramento&family=Amatic+SC:wght@400;700&family=Caveat&family=Abril+Fatface&family=Berkshire+Swash&family=Shadows+Into+Light&family=Indie+Flower&family=Homemade+Apple&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css?v=20" />
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/browser-id3-writer@4.1.0/dist/browser-id3-writer.min.js" defer></script>
-    <script src="./app.js?v=12" defer></script>
+    <script src="./app.js?v=20" defer></script>
   </head>
   <body>
     <a href="#letterSheet" class="skip-link">Skip to main content</a>
-    <div class="controls collapsed" id="controls" role="toolbar" aria-label="Application controls and settings">
-      <button id="controlsToggle" class="controls-toggle" aria-label="Toggle controls panel" aria-expanded="false" title="Show/hide controls">
-        <span aria-hidden="true">✉️</span>
-        <span class="sr-only">Toggle Controls</span>
-      </button>
-      <div class="controls-content">
-      <div class="left-controls">
-        <label for="themeSelect">Theme</label>
-        <select id="themeSelect" aria-label="Select theme">
-          <option value="classic">Classic</option>
-          <option value="midnight">Midnight</option>
-          <option value="pastel">Pastel</option>
-        </select>
-        <label for="patternSelect">Pattern</label>
-        <select id="patternSelect" aria-label="Select pattern">
-          <option value="plain">Plain</option>
-          <option value="lined">Lined</option>
-          <option value="dotted">Dotted</option>
-          <option value="grid">Grid</option>
-          <option value="vintage">Vintage</option>
-          <option value="watercolor">Watercolor</option>
-          <option value="marble">Marble</option>
-          <option value="parchment">Parchment</option>
-        </select>
-        <label>Font</label>
-        <div class="font-picker" id="fontPicker">
-          <button id="fontPickerBtn" class="picker-btn" aria-haspopup="listbox" aria-expanded="false">Pacifico</button>
-          <ul id="fontPickerList" class="picker-list" role="listbox" tabindex="-1" aria-label="Select font">
-            <li role="option" data-font="Playfair Display" style="font-family:'Playfair Display',serif">Playfair Display</li>
-            <li role="option" data-font="Poppins" style="font-family:Poppins,sans-serif">Poppins</li>
-            <li role="option" data-font="EB Garamond" style="font-family:'EB Garamond',serif">EB Garamond</li>
-            <li role="option" data-font="Merriweather" style="font-family:Merriweather,serif">Merriweather</li>
-            <li role="option" data-font="Lora" style="font-family:Lora,serif">Lora</li>
-            <li role="option" data-font="Cormorant Garamond" style="font-family:'Cormorant Garamond',serif">Cormorant Garamond</li>
-            <li role="option" data-font="DM Serif Display" style="font-family:'DM Serif Display',serif">DM Serif Display</li>
-            <li role="option" data-font="Libre Baskerville" style="font-family:'Libre Baskerville',serif">Libre Baskerville</li>
-            <li role="option" data-font="Great Vibes" style="font-family:'Great Vibes',cursive">Great Vibes</li>
-            <li role="option" data-font="Pacifico" style="font-family:Pacifico,cursive">Pacifico</li>
-            <li role="option" data-font="Dancing Script" style="font-family:'Dancing Script',cursive">Dancing Script</li>
-            <li role="option" data-font="Cinzel Decorative" style="font-family:'Cinzel Decorative',serif">Cinzel Decorative</li>
-            <li role="option" data-font="Playball" style="font-family:Playball,cursive">Playball</li>
-            <li role="option" data-font="Lobster" style="font-family:Lobster,cursive">Lobster</li>
-            <li role="option" data-font="Sacramento" style="font-family:Sacramento,cursive">Sacramento</li>
-            <li role="option" data-font="Amatic SC" style="font-family:'Amatic SC',cursive">Amatic SC</li>
-            <li role="option" data-font="Caveat" style="font-family:Caveat,cursive">Caveat</li>
-            <li role="option" data-font="Abril Fatface" style="font-family:'Abril Fatface',serif">Abril Fatface</li>
-            <li role="option" data-font="Berkshire Swash" style="font-family:'Berkshire Swash',cursive">Berkshire Swash</li>
-            <li role="option" data-font="Shadows Into Light" style="font-family:'Shadows Into Light',cursive">Shadows Into Light</li>
-            <li role="option" data-font="Indie Flower" style="font-family:'Indie Flower',cursive">Indie Flower</li>
-          </ul>
+
+    <!-- Ambient background (floating notes) -->
+    <div class="ambient" aria-hidden="true">
+      <div class="ambient-grain"></div>
+      <div class="ambient-glow ambient-glow--1"></div>
+      <div class="ambient-glow ambient-glow--2"></div>
+      <div class="ambient-notes" id="ambientNotes"></div>
+    </div>
+
+    <!-- Top masthead -->
+    <header class="masthead" role="banner">
+      <div class="masthead__left">
+        <div class="brand" aria-label="Music Letter">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28">
+              <defs>
+                <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0.55"/>
+                </linearGradient>
+              </defs>
+              <path d="M4 7.5 L16 17 L28 7.5 L28 25 Q28 26.5 26.5 26.5 L5.5 26.5 Q4 26.5 4 25 Z" fill="none" stroke="url(#markGrad)" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M4 7.5 L16 17 L28 7.5" fill="none" stroke="url(#markGrad)" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="20" cy="13.5" r="1.4" fill="currentColor" opacity="0.85"/>
+              <path d="M20 13.5 L20 8.2 L24.5 7" stroke="currentColor" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">Music Letter</span>
+            <span class="brand__tagline">type a song</span>
+          </span>
         </div>
-        <label for="paletteSelect">Palette</label>
-        <select id="paletteSelect" aria-label="Select sound palette">
-          <option value="majorC">C Major</option>
-          <option value="minorA">A Minor</option>
-          <option value="pentatonicC">C Pentatonic</option>
-        </select>
-        <label for="alignSelect">Align</label>
-        <select id="alignSelect" aria-label="Text alignment">
-          <option value="left">Left</option>
-          <option value="center">Center</option>
-          <option value="right">Right</option>
-          <option value="justify">Justify</option>
-        </select>
-        <label for="playheadSelect">Playhead</label>
-        <select id="playheadSelect" aria-label="Playhead style">
-          <option value="classic">Classic Ball</option>
-          <option value="comet">Glow Comet</option>
-          <option value="star">Star</option>
-          <option value="heart">Heart</option>
-          <option value="flame">Flame</option>
-          <option value="kitten">Kitten</option>
-          <option value="diamond">Diamond</option>
-        </select>
       </div>
-      <div class="right-controls">
-        <div class="control-row">
-            <button id="playBtn" aria-label="Play sequence" title="Play the typed sequence with animation">
-                Play
-            </button>
-            <button id="clearBtn" aria-label="Clear all text" title="Clear all typed content">
-                Clear
-            </button>
+
+      <div class="masthead__center" aria-hidden="true">
+        <div class="score-indicator" id="scoreIndicator" title="Composition vitals">
+          <span class="score-indicator__dot" id="liveDot"></span>
+          <span class="score-indicator__piece" id="pieceLabel">Untitled no. 1</span>
+          <span class="score-indicator__sep">·</span>
+          <span class="score-indicator__meter"><span id="charCount">0</span> <span class="score-indicator__unit">letters</span></span>
+          <span class="score-indicator__sep">·</span>
+          <span class="score-indicator__meter"><span id="tempoLabel">96</span> <span class="score-indicator__unit">bpm</span></span>
         </div>
-        <div class="control-row">
-            <label for="soundSelect" class="control-label">Sound</label>
-            <select id="soundSelect" aria-label="Sound preset">
-                <option value="sine_soft">Sine Soft</option>
-                <option value="triangle_ambient">Triangle Ambient</option>
-                <option value="chime_fm">Chime FM</option>
-                <option value="pluck">Pluck</option>
-                <option value="saw_pad">Saw Pad</option>
-                <option value="epiano">E-Piano</option>
-                <option value="bell">Bell</option>
+      </div>
+
+      <div class="masthead__right">
+        <button class="icon-btn icon-btn--ghost" id="presetsBtn" title="Starter compositions (P)" aria-label="Starter compositions">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 7h6M9 11h5"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--ghost" id="shareBtn" title="Copy share link (⌘/Ctrl+S)" aria-label="Copy share link">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--ghost" id="helpBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--primary" id="controlsToggle" aria-label="Toggle composer panel" aria-expanded="false" title="Composer (C)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.33.21.68.21 1.04V11a2 2 0 1 1 0 4z"/></svg>
+          <span class="icon-btn__label">Composer</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main stage -->
+    <main class="stage" role="main">
+      <section id="letterSheet" class="letter-sheet" aria-label="Interactive typing area" tabindex="0" role="textbox" aria-multiline="true" aria-describedby="instructions">
+        <div class="letter-sheet__shadow" aria-hidden="true"></div>
+        <div class="letter-sheet__paper">
+          <div class="letter-sheet__corner letter-sheet__corner--tl" aria-hidden="true"></div>
+          <div class="letter-sheet__corner letter-sheet__corner--tr" aria-hidden="true"></div>
+          <div class="letter-sheet__corner letter-sheet__corner--bl" aria-hidden="true"></div>
+          <div class="letter-sheet__corner letter-sheet__corner--br" aria-hidden="true"></div>
+
+          <!-- Margin mark -->
+          <div class="letter-sheet__margin" aria-hidden="true"></div>
+
+          <!-- Hidden input for mobile keyboard support -->
+          <input
+            id="mobileInput"
+            class="mobile-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-hidden="true"
+            tabindex="-1"
+          />
+
+          <div id="textArea" class="text-area" aria-live="polite" aria-atomic="false"></div>
+          <div id="instructions" class="sr-only">
+            Start typing to create animated letters with musical notes. Use backspace to delete, enter for new lines.
+            Press Tab to open the composer, or press the question-mark key for keyboard shortcuts.
+          </div>
+          <div id="trailLayer" class="trail-layer" aria-hidden="true"></div>
+          <div id="ball" class="ball" aria-hidden="true"></div>
+
+          <!-- Decorative staff below paper edge -->
+          <svg class="letter-sheet__staff" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="8"  x2="400" y2="8"  />
+            <line x1="0" y1="16" x2="400" y2="16" />
+            <line x1="0" y1="24" x2="400" y2="24" />
+            <line x1="0" y1="32" x2="400" y2="32" />
+          </svg>
+        </div>
+
+        <!-- Empty state overlay -->
+        <div id="welcomeOverlay" class="welcome">
+          <span class="welcome__eyebrow">an interactive composition</span>
+          <h1 class="welcome__title">Write a <em>letter</em>, hear a <em>song</em>.</h1>
+          <p class="welcome__sub">Start typing anywhere on the page. Each letter falls onto the paper and sings a note. Pause, and it plays back as a tiny melody — yours alone.</p>
+          <div class="welcome__actions">
+            <button class="chip-btn" data-preset="moonlight">Try “Moonlight”</button>
+            <button class="chip-btn" data-preset="haiku">Try a haiku</button>
+            <button class="chip-btn chip-btn--ghost" id="welcomeBegin">Just start typing →</button>
+          </div>
+          <div class="welcome__legend" aria-hidden="true">
+            <span class="kbd">a–z</span>
+            <span class="welcome__legend-label">compose</span>
+            <span class="welcome__legend-sep"></span>
+            <span class="kbd">⏎</span>
+            <span class="welcome__legend-label">new line</span>
+            <span class="welcome__legend-sep"></span>
+            <span class="kbd">Space</span>
+            <span class="welcome__legend-label">rest</span>
+            <span class="welcome__legend-sep"></span>
+            <span class="kbd">⌫</span>
+            <span class="welcome__legend-label">delete</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating transport bar -->
+      <aside class="transport" role="toolbar" aria-label="Playback controls">
+        <button class="transport__play" id="playBtn" aria-label="Play (Enter twice or P)" title="Play composition">
+          <svg class="transport__play-icon transport__play-icon--play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 4.5 L19.5 12 L6 19.5 Z" fill="currentColor"/></svg>
+          <svg class="transport__play-icon transport__play-icon--stop" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+          <span class="transport__label" id="playLabel">Play</span>
+        </button>
+        <button class="transport__btn" id="clearBtn" aria-label="Clear composition" title="Clear page">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg>
+          <span>Clear</span>
+        </button>
+        <div class="transport__divider" aria-hidden="true"></div>
+        <button class="transport__btn" id="undoBtn" aria-label="Undo last (⌘/Ctrl+Z)" title="Undo last letter">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a6 6 0 0 1 0 12h-3"/></svg>
+        </button>
+      </aside>
+    </main>
+
+    <!-- Composer drawer -->
+    <aside class="composer" id="controls" role="region" aria-label="Composer panel" aria-hidden="true">
+      <div class="composer__header">
+        <h2 class="composer__title">Composer</h2>
+        <button class="composer__close" id="composerClose" aria-label="Close composer" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <nav class="composer__tabs" role="tablist" aria-label="Composer sections">
+        <button class="composer__tab is-active" data-tab="atmosphere" role="tab" aria-selected="true">Atmosphere</button>
+        <button class="composer__tab" data-tab="voice" role="tab" aria-selected="false">Voice</button>
+        <button class="composer__tab" data-tab="motion" role="tab" aria-selected="false">Motion</button>
+        <button class="composer__tab" data-tab="export" role="tab" aria-selected="false">Export</button>
+      </nav>
+
+      <div class="composer__body">
+        <!-- Atmosphere -->
+        <section class="composer__pane is-active" data-pane="atmosphere" role="tabpanel">
+          <div class="field">
+            <label class="field__label">Theme</label>
+            <div class="swatch-row" id="themeSwatches" role="radiogroup" aria-label="Theme">
+              <button class="swatch" data-theme="sonnet"    role="radio" aria-checked="true"  title="Sonnet — cream &amp; ink">
+                <span class="swatch__sheet" style="background:#f6efe2;color:#2a2620"><span>Aa</span></span>
+                <span class="swatch__name">Sonnet</span>
+              </button>
+              <button class="swatch" data-theme="nocturne"  role="radio" aria-checked="false" title="Nocturne — midnight">
+                <span class="swatch__sheet" style="background:#171a2e;color:#efe6d2"><span>Aa</span></span>
+                <span class="swatch__name">Nocturne</span>
+              </button>
+              <button class="swatch" data-theme="bloom"     role="radio" aria-checked="false" title="Bloom — blush &amp; sage">
+                <span class="swatch__sheet" style="background:#fbeae6;color:#4b3a4a"><span>Aa</span></span>
+                <span class="swatch__name">Bloom</span>
+              </button>
+              <button class="swatch" data-theme="vellum"    role="radio" aria-checked="false" title="Vellum — aged parchment">
+                <span class="swatch__sheet" style="background:#efe3c3;color:#49321a"><span>Aa</span></span>
+                <span class="swatch__name">Vellum</span>
+              </button>
+              <button class="swatch" data-theme="aurora"    role="radio" aria-checked="false" title="Aurora — twilight gradient">
+                <span class="swatch__sheet" style="background:linear-gradient(140deg,#f6f0ff,#ecf4ff);color:#1b2560"><span>Aa</span></span>
+                <span class="swatch__name">Aurora</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Paper</label>
+            <div class="chip-row" id="patternChips" role="radiogroup" aria-label="Paper texture">
+              <button class="chip" data-pattern="plain" role="radio" aria-checked="true">Plain</button>
+              <button class="chip" data-pattern="lined" role="radio" aria-checked="false">Ruled</button>
+              <button class="chip" data-pattern="dotted" role="radio" aria-checked="false">Dotted</button>
+              <button class="chip" data-pattern="grid" role="radio" aria-checked="false">Grid</button>
+              <button class="chip" data-pattern="vintage" role="radio" aria-checked="false">Vintage</button>
+              <button class="chip" data-pattern="watercolor" role="radio" aria-checked="false">Watercolor</button>
+              <button class="chip" data-pattern="marble" role="radio" aria-checked="false">Marble</button>
+              <button class="chip" data-pattern="parchment" role="radio" aria-checked="false">Parchment</button>
+              <button class="chip" data-pattern="staff" role="radio" aria-checked="false">Staff</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="fontPickerBtn">Hand</label>
+            <div class="font-picker" id="fontPicker">
+              <button id="fontPickerBtn" class="picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="fontPickerLabel" style="font-family:Pacifico,cursive">Pacifico</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <ul id="fontPickerList" class="picker-list" role="listbox" tabindex="-1" aria-label="Select font">
+                <li class="picker-group">Serif</li>
+                <li role="option" data-font="Fraunces" style="font-family:'Fraunces',serif">Fraunces</li>
+                <li role="option" data-font="Playfair Display" style="font-family:'Playfair Display',serif">Playfair Display</li>
+                <li role="option" data-font="EB Garamond" style="font-family:'EB Garamond',serif">EB Garamond</li>
+                <li role="option" data-font="Cormorant Garamond" style="font-family:'Cormorant Garamond',serif">Cormorant Garamond</li>
+                <li role="option" data-font="Merriweather" style="font-family:Merriweather,serif">Merriweather</li>
+                <li role="option" data-font="Lora" style="font-family:Lora,serif">Lora</li>
+                <li role="option" data-font="DM Serif Display" style="font-family:'DM Serif Display',serif">DM Serif Display</li>
+                <li role="option" data-font="Libre Baskerville" style="font-family:'Libre Baskerville',serif">Libre Baskerville</li>
+                <li role="option" data-font="Abril Fatface" style="font-family:'Abril Fatface',serif">Abril Fatface</li>
+                <li role="option" data-font="Cinzel Decorative" style="font-family:'Cinzel Decorative',serif">Cinzel Decorative</li>
+                <li class="picker-group">Script</li>
+                <li role="option" data-font="Pacifico" style="font-family:Pacifico,cursive">Pacifico</li>
+                <li role="option" data-font="Dancing Script" style="font-family:'Dancing Script',cursive">Dancing Script</li>
+                <li role="option" data-font="Great Vibes" style="font-family:'Great Vibes',cursive">Great Vibes</li>
+                <li role="option" data-font="Sacramento" style="font-family:Sacramento,cursive">Sacramento</li>
+                <li role="option" data-font="Caveat" style="font-family:Caveat,cursive">Caveat</li>
+                <li role="option" data-font="Homemade Apple" style="font-family:'Homemade Apple',cursive">Homemade Apple</li>
+                <li role="option" data-font="Playball" style="font-family:Playball,cursive">Playball</li>
+                <li role="option" data-font="Lobster" style="font-family:Lobster,cursive">Lobster</li>
+                <li role="option" data-font="Berkshire Swash" style="font-family:'Berkshire Swash',cursive">Berkshire Swash</li>
+                <li class="picker-group">Hand</li>
+                <li role="option" data-font="Kalam" style="font-family:Kalam,cursive">Kalam</li>
+                <li role="option" data-font="Amatic SC" style="font-family:'Amatic SC',cursive">Amatic SC</li>
+                <li role="option" data-font="Shadows Into Light" style="font-family:'Shadows Into Light',cursive">Shadows Into Light</li>
+                <li role="option" data-font="Indie Flower" style="font-family:'Indie Flower',cursive">Indie Flower</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="field field--split">
+            <div>
+              <label class="field__label" for="alignSelect">Align</label>
+              <select id="alignSelect" class="select" aria-label="Text alignment">
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+                <option value="right">Right</option>
+                <option value="justify">Justify</option>
+              </select>
+            </div>
+            <div>
+              <label class="field__label" for="paperSizeSelect">Paper size</label>
+              <select id="paperSizeSelect" class="select" aria-label="Paper size">
+                <option value="postcard">Postcard</option>
+                <option value="letter" selected>Letter</option>
+                <option value="broadside">Broadside</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Voice -->
+        <section class="composer__pane" data-pane="voice" role="tabpanel">
+          <div class="field">
+            <label class="field__label" for="paletteSelect">Scale</label>
+            <select id="paletteSelect" class="select" aria-label="Sound palette">
+              <option value="majorC">C Major — hopeful</option>
+              <option value="minorA">A Minor — pensive</option>
+              <option value="pentatonicC">C Pentatonic — bright</option>
+              <option value="dorianD">D Dorian — wistful</option>
+              <option value="lydianF">F Lydian — dreamy</option>
+              <option value="mixolydianG">G Mixolydian — wandering</option>
+              <option value="phrygianE">E Phrygian — mysterious</option>
+              <option value="blues">Blues — smoky</option>
+              <option value="japanese">Hirajoshi — ethereal</option>
             </select>
-        </div>
-        <div class="control-row-sliders">
-            <div>
-                <label for="volumeRange" class="control-label">Vol</label>
-                <input id="volumeRange" type="range" min="-36" max="0" step="1" value="-12" aria-label="Master volume (dB)" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="soundSelect">Instrument</label>
+            <select id="soundSelect" class="select" aria-label="Sound preset">
+              <option value="sine_soft">Sine — soft</option>
+              <option value="triangle_ambient">Triangle — ambient</option>
+              <option value="chime_fm">Chime</option>
+              <option value="pluck">Harp pluck</option>
+              <option value="saw_pad">Saw pad</option>
+              <option value="epiano">Electric piano</option>
+              <option value="bell">Crystal bell</option>
+              <option value="music_box">Music box</option>
+              <option value="felt_piano">Felt piano</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label field__label--row">
+              <span>Volume</span>
+              <span class="field__value" id="volumeValue">-12 dB</span>
+            </label>
+            <input id="volumeRange" class="range" type="range" min="-36" max="0" step="1" value="-12" aria-label="Master volume" />
+          </div>
+          <div class="field">
+            <label class="field__label field__label--row">
+              <span>Reverb</span>
+              <span class="field__value" id="reverbValue">22%</span>
+            </label>
+            <input id="reverbRange" class="range" type="range" min="0" max="100" step="1" value="22" aria-label="Reverb amount" />
+          </div>
+          <div class="field field--toggle">
+            <label class="toggle">
+              <input id="ambientToggle" type="checkbox" checked />
+              <span class="toggle__track"><span class="toggle__thumb"></span></span>
+              <span class="toggle__label">Ambient pad drones softly while you write</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Motion -->
+        <section class="composer__pane" data-pane="motion" role="tabpanel">
+          <div class="field">
+            <label class="field__label">Playhead</label>
+            <div class="chip-row" id="playheadChips" role="radiogroup" aria-label="Playhead style">
+              <button class="chip" data-playhead="classic" role="radio" aria-checked="false">● ball</button>
+              <button class="chip" data-playhead="comet" role="radio" aria-checked="false">✶ comet</button>
+              <button class="chip" data-playhead="star" role="radio" aria-checked="false">★ star</button>
+              <button class="chip" data-playhead="heart" role="radio" aria-checked="false">❤ heart</button>
+              <button class="chip" data-playhead="flame" role="radio" aria-checked="false">🔥 flame</button>
+              <button class="chip" data-playhead="kitten" role="radio" aria-checked="true">🐾 kitten</button>
+              <button class="chip" data-playhead="diamond" role="radio" aria-checked="false">◆ diamond</button>
+              <button class="chip" data-playhead="moon" role="radio" aria-checked="false">🌙 moon</button>
             </div>
-            <div>
-                <label for="elasticityRange" class="control-label">Bounce</label>
-                <input id="elasticityRange" type="range" min="0" max="1" step="0.1" value="0.8" aria-label="Playhead elasticity" />
-            </div>
-            <div>
-                <label for="timingRange" class="control-label">Tempo</label>
-                <input id="timingRange" type="range" min="0.5" max="3.0" step="0.1" value="1.0" aria-label="Playback timing" />
-            </div>
-        </div>
-        <div class="control-row-file-ops">
-            <div>
-                <button id="exportJsonBtn" aria-label="Export JSON">Export JSON</button>
-                <button id="exportWavBtn" aria-label="Export WAV">Export WAV</button>
-                <button id="exportMp3Btn" aria-label="Export MP3">Export MP3</button>
-            </div>
-            <div>
-                <button id="exportLrcBtn" aria-label="Export LRC">Export LRC</button>
-                <button id="importBtn" aria-label="Import JSON">Import</button>
-                <input id="importFile" type="file" accept="application/json" style="display:none" />
-            </div>
-        </div>
+          </div>
+          <div class="field">
+            <label class="field__label field__label--row">
+              <span>Bounce</span>
+              <span class="field__value" id="elasticityValue">0.8</span>
+            </label>
+            <input id="elasticityRange" class="range" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Playhead bounce" />
+          </div>
+          <div class="field">
+            <label class="field__label field__label--row">
+              <span>Tempo</span>
+              <span class="field__value" id="timingValue">1.0×</span>
+            </label>
+            <input id="timingRange" class="range" type="range" min="0.5" max="3.0" step="0.1" value="1.0" aria-label="Playback tempo" />
+          </div>
+          <div class="field field--toggle">
+            <label class="toggle">
+              <input id="trailToggle" type="checkbox" />
+              <span class="toggle__track"><span class="toggle__thumb"></span></span>
+              <span class="toggle__label">Leave a glowing trail when playing</span>
+            </label>
+          </div>
+          <div class="field field--toggle">
+            <label class="toggle">
+              <input id="physicsToggle" type="checkbox" />
+              <span class="toggle__track"><span class="toggle__thumb"></span></span>
+              <span class="toggle__label">Gravity on letters — drop them like confetti</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Export -->
+        <section class="composer__pane" data-pane="export" role="tabpanel">
+          <p class="composer__hint">Save your letter as a reusable score, a playable audio file, or karaoke-ready lyrics.</p>
+          <div class="export-grid">
+            <button class="export-btn" id="exportJsonBtn" title="Re-openable composition file">
+              <span class="export-btn__name">JSON</span>
+              <span class="export-btn__hint">score</span>
+            </button>
+            <button class="export-btn" id="exportWavBtn" title="Uncompressed audio">
+              <span class="export-btn__name">WAV</span>
+              <span class="export-btn__hint">audio</span>
+            </button>
+            <button class="export-btn" id="exportMp3Btn" title="Compressed audio with lyrics">
+              <span class="export-btn__name">MP3</span>
+              <span class="export-btn__hint">audio + lyrics</span>
+            </button>
+            <button class="export-btn" id="exportLrcBtn" title="Karaoke lyrics">
+              <span class="export-btn__name">LRC</span>
+              <span class="export-btn__hint">karaoke</span>
+            </button>
+            <button class="export-btn" id="exportPngBtn" title="Snapshot of the page">
+              <span class="export-btn__name">PNG</span>
+              <span class="export-btn__hint">postcard</span>
+            </button>
+            <button class="export-btn" id="importBtn" title="Open a score">
+              <span class="export-btn__name">Open…</span>
+              <span class="export-btn__hint">import JSON</span>
+            </button>
+            <input id="importFile" type="file" accept="application/json" style="display:none" />
+          </div>
+        </section>
       </div>
+    </aside>
+
+    <!-- Presets dropdown -->
+    <div class="presets" id="presetsMenu" role="menu" aria-hidden="true">
+      <div class="presets__header">Starter compositions</div>
+      <button class="presets__item" data-preset="moonlight" role="menuitem">
+        <span class="presets__name">Moonlight</span>
+        <span class="presets__meta">a short lullaby</span>
+      </button>
+      <button class="presets__item" data-preset="haiku" role="menuitem">
+        <span class="presets__name">A spring haiku</span>
+        <span class="presets__meta">17 syllables, five notes</span>
+      </button>
+      <button class="presets__item" data-preset="postcard" role="menuitem">
+        <span class="presets__name">A postcard to a friend</span>
+        <span class="presets__meta">breezy and fond</span>
+      </button>
+      <button class="presets__item" data-preset="confession" role="menuitem">
+        <span class="presets__name">A quiet confession</span>
+        <span class="presets__meta">late-night valour</span>
+      </button>
+      <button class="presets__item presets__item--ghost" id="presetsClear" role="menuitem">
+        <span class="presets__name">Blank page</span>
+        <span class="presets__meta">start over</span>
+      </button>
+    </div>
+
+    <!-- Help overlay -->
+    <div class="help" id="helpOverlay" aria-hidden="true" role="dialog" aria-labelledby="helpTitle">
+      <div class="help__card">
+        <div class="help__head">
+          <h2 id="helpTitle">Keyboard shortcuts</h2>
+          <button class="icon-btn icon-btn--ghost" id="helpClose" aria-label="Close shortcuts">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <dl class="help__list">
+          <div class="help__row"><dt><span class="kbd">a</span>–<span class="kbd">z</span></dt><dd>compose a letter &amp; note</dd></div>
+          <div class="help__row"><dt><span class="kbd">⏎</span></dt><dd>new line</dd></div>
+          <div class="help__row"><dt><span class="kbd">Space</span></dt><dd>a breath (silent rest)</dd></div>
+          <div class="help__row"><dt><span class="kbd">⌫</span></dt><dd>delete the last letter</dd></div>
+          <div class="help__row"><dt><span class="kbd">?</span></dt><dd>open this menu</dd></div>
+          <div class="help__row"><dt><span class="kbd">Esc</span></dt><dd>close overlays</dd></div>
+          <div class="help__row"><dt><span class="kbd">⌘/Ctrl</span>+<span class="kbd">Z</span></dt><dd>undo last letter</dd></div>
+          <div class="help__row"><dt><span class="kbd">⌘/Ctrl</span>+<span class="kbd">S</span></dt><dd>copy share link</dd></div>
+        </dl>
+        <p class="help__footer">Your letter stays in this browser. Sharing uses a URL — nothing is sent anywhere.</p>
       </div>
     </div>
 
-    <main class="stage" role="main">
-      <section id="letterSheet" class="letter-sheet" aria-label="Interactive typing area" tabindex="0" role="textbox" aria-multiline="true" aria-describedby="instructions">
-        <!-- Hidden input for mobile keyboard support -->
-        <input 
-          id="mobileInput" 
-          class="mobile-input" 
-          type="text" 
-          autocomplete="off" 
-          autocorrect="off" 
-          autocapitalize="off" 
-          spellcheck="false"
-          aria-hidden="true"
-          tabindex="-1"
-        />
-        <div id="textArea" class="text-area" aria-live="polite" aria-atomic="false"></div>
-        <div id="instructions" class="sr-only">
-          Start typing to create animated letters with musical notes. Use backspace to delete, enter for new lines. 
-          Click the controls button to adjust themes, fonts, and export options.
-        </div>
-        <div id="trailLayer" class="trail-layer" aria-hidden="true"></div>
-        <div id="ball" class="ball" aria-hidden="true"></div>
-      </section>
-    </main>
-    
+    <!-- Loading -->
     <div id="loadingIndicator" class="loading-indicator" aria-hidden="true">
       <div class="loading-spinner"></div>
-      <p>Loading Music Letter...</p>
+      <p>Tuning the paper…</p>
     </div>
-    
+
+    <!-- Toasts -->
+    <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Error notification -->
     <div id="errorNotification" class="error-notification" role="alert" aria-live="assertive" aria-atomic="true" style="display: none;">
       <p id="errorMessage"></p>
       <button id="dismissError" aria-label="Dismiss error">×</button>
     </div>
+
+    <!-- Scrim for overlays -->
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
   </body>
 </html>
