@@ -10,24 +10,21 @@
 
     <title>Music Letter — type a song</title>
 
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23faf3e2%22/%3E%3Cpath d=%22M5 9l11 8 11-8v14H5z%22 fill=%22none%22 stroke=%22%23b3803a%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
 
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital@0;1&family=Merriweather&family=Lora:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Serif+Display&family=Libre+Baskerville&family=Great+Vibes&family=Pacifico&family=Dancing+Script&family=Cinzel+Decorative:wght@400;700&family=Playball&family=Lobster&family=Sacramento&family=Amatic+SC:wght@400;700&family=Caveat&family=Abril+Fatface&family=Berkshire+Swash&family=Shadows+Into+Light&family=Indie+Flower&family=Homemade+Apple&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20" />
+    <link rel="stylesheet" href="./styles.css?v=21" />
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/browser-id3-writer@4.1.0/dist/browser-id3-writer.min.js" defer></script>
-    <script src="./app.js?v=20" defer></script>
+    <script src="./app.js?v=21" defer></script>
   </head>
   <body>
-    <a href="#letterSheet" class="skip-link">Skip to main content</a>
+    <a href="#letterInput" class="skip-link">Skip to the letter</a>
 
     <!-- Ambient background (floating notes) -->
     <div class="ambient" aria-hidden="true">
@@ -74,7 +71,7 @@
       </div>
 
       <div class="masthead__right">
-        <button class="icon-btn icon-btn--ghost" id="presetsBtn" title="Starter compositions (P)" aria-label="Starter compositions">
+        <button class="icon-btn icon-btn--ghost" id="presetsBtn" title="Starter compositions" aria-label="Starter compositions" aria-haspopup="true" aria-expanded="false" aria-controls="presetsMenu">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 7h6M9 11h5"/></svg>
         </button>
         <button class="icon-btn icon-btn--ghost" id="shareBtn" title="Copy share link (⌘/Ctrl+S)" aria-label="Copy share link">
@@ -83,7 +80,7 @@
         <button class="icon-btn icon-btn--ghost" id="helpBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
         </button>
-        <button class="icon-btn icon-btn--primary" id="controlsToggle" aria-label="Toggle composer panel" aria-expanded="false" title="Composer (C)">
+        <button class="icon-btn icon-btn--primary" id="controlsToggle" aria-label="Toggle composer panel" aria-expanded="false" title="Composer">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.33.21.68.21 1.04V11a2 2 0 1 1 0 4z"/></svg>
           <span class="icon-btn__label">Composer</span>
         </button>
@@ -92,7 +89,7 @@
 
     <!-- Main stage -->
     <main class="stage" role="main">
-      <section id="letterSheet" class="letter-sheet" aria-label="Interactive typing area" tabindex="0" role="textbox" aria-multiline="true" aria-describedby="instructions">
+      <section id="letterSheet" class="letter-sheet" aria-label="Letter">
         <div class="letter-sheet__shadow" aria-hidden="true"></div>
         <div class="letter-sheet__paper">
           <div class="letter-sheet__corner letter-sheet__corner--tl" aria-hidden="true"></div>
@@ -103,23 +100,25 @@
           <!-- Margin mark -->
           <div class="letter-sheet__margin" aria-hidden="true"></div>
 
-          <!-- Hidden input for mobile keyboard support -->
-          <input
-            id="mobileInput"
-            class="mobile-input"
-            type="text"
+          <!-- All typing, paste and IME input goes through this hidden textarea
+               (it is what opens the keyboard on phones). -->
+          <textarea
+            id="letterInput"
+            class="letter-input"
+            rows="1"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
-            aria-hidden="true"
-            tabindex="-1"
-          />
+            enterkeyhint="enter"
+            aria-label="Write your letter"
+            aria-describedby="instructions"
+          ></textarea>
 
-          <div id="textArea" class="text-area" aria-live="polite" aria-atomic="false"></div>
+          <div id="textArea" class="text-area"></div>
           <div id="instructions" class="sr-only">
-            Start typing to create animated letters with musical notes. Use backspace to delete, enter for new lines.
-            Press Tab to open the composer, or press the question-mark key for keyboard shortcuts.
+            Each character you type sings a note; a space is a short rest and Enter starts a new line with a longer rest.
+            Backspace deletes, arrow keys move the caret, Control or Command plus Z undoes, Control or Command plus Enter plays the letter.
           </div>
           <div id="trailLayer" class="trail-layer" aria-hidden="true"></div>
           <div id="ball" class="ball" aria-hidden="true"></div>
@@ -161,7 +160,7 @@
 
       <!-- Floating transport bar -->
       <aside class="transport" role="toolbar" aria-label="Playback controls">
-        <button class="transport__play" id="playBtn" aria-label="Play (Enter twice or P)" title="Play composition">
+        <button class="transport__play" id="playBtn" aria-label="Play the letter" title="Play (⌘/Ctrl+Enter)">
           <svg class="transport__play-icon transport__play-icon--play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 4.5 L19.5 12 L6 19.5 Z" fill="currentColor"/></svg>
           <svg class="transport__play-icon transport__play-icon--stop" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
           <span class="transport__label" id="playLabel">Play</span>
@@ -171,14 +170,14 @@
           <span>Clear</span>
         </button>
         <div class="transport__divider" aria-hidden="true"></div>
-        <button class="transport__btn" id="undoBtn" aria-label="Undo last (⌘/Ctrl+Z)" title="Undo last letter">
+        <button class="transport__btn" id="undoBtn" aria-label="Undo" title="Undo (⌘/Ctrl+Z)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a6 6 0 0 1 0 12h-3"/></svg>
         </button>
       </aside>
     </main>
 
     <!-- Composer drawer -->
-    <aside class="composer" id="controls" role="region" aria-label="Composer panel" aria-hidden="true">
+    <aside class="composer" id="controls" role="region" aria-label="Composer panel" aria-hidden="true" inert>
       <div class="composer__header">
         <h2 class="composer__title">Composer</h2>
         <button class="composer__close" id="composerClose" aria-label="Close composer" title="Close (Esc)">
@@ -342,7 +341,7 @@
           </div>
           <div class="field field--toggle">
             <label class="toggle">
-              <input id="ambientToggle" type="checkbox" checked />
+              <input id="ambientToggle" type="checkbox" />
               <span class="toggle__track"><span class="toggle__thumb"></span></span>
               <span class="toggle__label">Ambient pad drones softly while you write</span>
             </label>
@@ -374,9 +373,9 @@
           <div class="field">
             <label class="field__label field__label--row">
               <span>Tempo</span>
-              <span class="field__value" id="timingValue">1.0×</span>
+              <span class="field__value" id="timingValue">1.00×</span>
             </label>
-            <input id="timingRange" class="range" type="range" min="0.5" max="3.0" step="0.1" value="1.0" aria-label="Playback tempo" />
+            <input id="timingRange" class="range" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Playback tempo" />
           </div>
           <div class="field field--toggle">
             <label class="toggle">
@@ -429,7 +428,7 @@
     </aside>
 
     <!-- Presets dropdown -->
-    <div class="presets" id="presetsMenu" role="menu" aria-hidden="true">
+    <div class="presets" id="presetsMenu" role="menu" aria-hidden="true" inert>
       <div class="presets__header">Starter compositions</div>
       <button class="presets__item" data-preset="moonlight" role="menuitem">
         <span class="presets__name">Moonlight</span>
@@ -454,7 +453,7 @@
     </div>
 
     <!-- Help overlay -->
-    <div class="help" id="helpOverlay" aria-hidden="true" role="dialog" aria-labelledby="helpTitle">
+    <div class="help" id="helpOverlay" aria-hidden="true" role="dialog" aria-labelledby="helpTitle" inert>
       <div class="help__card">
         <div class="help__head">
           <h2 id="helpTitle">Keyboard shortcuts</h2>
@@ -464,15 +463,16 @@
         </div>
         <dl class="help__list">
           <div class="help__row"><dt><span class="kbd">a</span>–<span class="kbd">z</span></dt><dd>compose a letter &amp; note</dd></div>
-          <div class="help__row"><dt><span class="kbd">⏎</span></dt><dd>new line</dd></div>
+          <div class="help__row"><dt><span class="kbd">⏎</span></dt><dd>new line (a longer rest)</dd></div>
           <div class="help__row"><dt><span class="kbd">Space</span></dt><dd>a breath (silent rest)</dd></div>
-          <div class="help__row"><dt><span class="kbd">⌫</span></dt><dd>delete the last letter</dd></div>
-          <div class="help__row"><dt><span class="kbd">?</span></dt><dd>open this menu</dd></div>
-          <div class="help__row"><dt><span class="kbd">Esc</span></dt><dd>close overlays</dd></div>
-          <div class="help__row"><dt><span class="kbd">⌘/Ctrl</span>+<span class="kbd">Z</span></dt><dd>undo last letter</dd></div>
+          <div class="help__row"><dt><span class="kbd">⌫</span></dt><dd>delete before the caret</dd></div>
+          <div class="help__row"><dt><span class="kbd">←</span><span class="kbd">→</span></dt><dd>move the caret</dd></div>
+          <div class="help__row"><dt><span class="kbd">⌘/Ctrl</span>+<span class="kbd">Z</span></dt><dd>undo</dd></div>
+          <div class="help__row"><dt><span class="kbd">⌘/Ctrl</span>+<span class="kbd">⏎</span></dt><dd>play or stop</dd></div>
           <div class="help__row"><dt><span class="kbd">⌘/Ctrl</span>+<span class="kbd">S</span></dt><dd>copy share link</dd></div>
+          <div class="help__row"><dt><span class="kbd">Esc</span></dt><dd>close overlays</dd></div>
         </dl>
-        <p class="help__footer">Your letter stays in this browser. Sharing uses a URL — nothing is sent anywhere.</p>
+        <p class="help__footer">Digits, punctuation, accented letters, other scripts and emoji sing too; capitals sing a little louder. The same letter always plays the same melody. Your letter stays in this browser; a share link carries it in the URL and nothing is sent anywhere.</p>
       </div>
     </div>
 
