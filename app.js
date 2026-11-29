@@ -1589,8 +1589,12 @@ async function playSequence() {
   };
 
   const part = new Tone.Part((time, v) => {
+    // Tone can emit an event of a freshly created Part from the Transport's
+    // previous tick position just before the new start; such a note is never
+    // part of this playback, so it is dropped (seen about 1 run in 3).
+    if (token !== playRequest || time < startAt - 0.001) return;
     state.synth?.triggerAttackRelease(v.note, CONFIG.NOTE_SEC, time, v.velocity);
-    logNote({ source: 'playback', note: v.note, char: v.char, index: v.index, seq: v.seq, time, offset: time - pb.startAudioTime });
+    logNote({ source: 'playback', play: token, note: v.note, char: v.char, index: v.index, seq: v.seq, time, offset: time - startAt, transportState: Tone.Transport.state });
     Tone.Draw.schedule(() => lightUp(points[v.seq]?.el), time);
   }, notes.map((n, seq) => [`${n.ticks}i`, { note: n.note, char: n.char, index: n.index, velocity: n.velocity, seq }]));
   part.start(0);
@@ -1629,7 +1633,7 @@ async function playSequence() {
 
   updateTransportUI(true);
   Tone.Transport.position = 0;
-  Tone.Transport.start(startAt);
+  Tone.Transport.start(startAt, 0);
   // Start the visual timeline when the Transport actually starts.
   Tone.Draw.schedule(() => { if (pb.tl === tl) tl.play(0); }, startAt);
 
