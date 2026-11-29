@@ -58,6 +58,8 @@ const state = {
   events: [], // { char, note, x, y }
 
   tempo: 1.0,        // speed factor; bpm = BASE_BPM * tempo
+  rhythm: 'typed',   // 'typed' (recorded gaps) or 'even'
+  lastTypedAt: null, // clock time of the last keystroke that inserted a character
   reverbPct: 22,
   volumeDb: -12,
   ambient: false,
@@ -187,21 +189,58 @@ function remapNotes() {
   for (const e of state.events) e.note = noteForChar(e.char);
 }
 
-// Deterministic schedule for the current letter. Times are in Transport ticks
+// Rhythm. Each character may carry `gap`: the time between the previous
+// keystroke and this one, quantised to sixteenth notes (1..GAP_MAX) when the
+// visitor typed it. Pasted text, IME commits and the examples carry no gap.
+// In "as typed" mode a character starts `gap` sixteenths after the previous
+// one; without a gap (or in "even" mode) it starts one even step after the
+// previous character: an eighth note, or a quarter note after a line break.
+const SIXTEENTH_TICKS = 48;   // at Tone's default 192 PPQ
+const GAP_MAX = 32;           // two bars of 4/4: a long pause is capped here
+
+function evenAdvanceTicks(e) {
+  if (e.char === '\n') return CONFIG.STEP_TICKS * CONFIG.NEWLINE_STEPS;
+  if (!e.note) return CONFIG.STEP_TICKS * CONFIG.SPACE_STEPS;
+  return CONFIG.STEP_TICKS;
+}
+
+function quantizeGap(ms, bpm = currentBpm()) {
+  const sixteenthMs = 60000 / bpm / 4;
+  return Math.max(1, Math.min(GAP_MAX, Math.round(ms / sixteenthMs)));
+}
+
+// Deterministic schedule for the current letter: a function of the text, the
+// recorded gaps, the scale and the rhythm mode. Times are in Transport ticks
 // so that a tempo change during playback rescales the remaining notes.
-function buildSchedule(events = state.events) {
+function buildSchedule(events = state.events, rhythm = state.rhythm) {
   const notes = [];
   const eventTicks = [];
   let ticks = 0;
   events.forEach((e, i) => {
+    if (i > 0) {
+      const g = rhythm === 'typed' && e.gap ? e.gap * SIXTEENTH_TICKS : evenAdvanceTicks(events[i - 1]);
+      ticks += g;
+    }
     eventTicks.push(ticks);
-    if (e.char === '\n') { ticks += CONFIG.STEP_TICKS * CONFIG.NEWLINE_STEPS; return; }
-    if (!e.note) { ticks += CONFIG.STEP_TICKS * CONFIG.SPACE_STEPS; return; }
-    notes.push({ ticks, note: e.note, index: i, char: e.char, velocity: e.char !== e.char.toLowerCase() ? 0.95 : 0.75 });
-    ticks += CONFIG.STEP_TICKS;
+    if (e.note) notes.push({ ticks, note: e.note, index: i, char: e.char, velocity: e.char !== e.char.toLowerCase() ? 0.95 : 0.75 });
   });
-  return { notes, eventTicks, totalTicks: ticks };
+  const totalTicks = events.length ? ticks + evenAdvanceTicks(events[events.length - 1]) : 0;
+  return { notes, eventTicks, totalTicks };
 }
+
+// Gaps are stored one character per letter character: '0' = no gap, else the
+// base64url digit for 1..32. Strings of the wrong length are ignored.
+const GAP_DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function encodeGaps(events = state.events) {
+  return events.some(e => e.gap) ? events.map(e => GAP_DIGITS[e.gap || 0]).join('') : '';
+}
+function decodeGaps(str, count) {
+  if (typeof str !== 'string' || !str || Array.from(str).length !== count) return null;
+  return Array.from(str, c => { const v = GAP_DIGITS.indexOf(c); return v >= 1 && v <= GAP_MAX ? v : 0; });
+}
+
+// Time source for gap measurement; replaceable by tests through the hook.
+let clockNow = () => performance.now();
 
 function currentBpm() { return CONFIG.BASE_BPM * state.tempo; }
 function ticksToSeconds(ticks, bpm = currentBpm()) { return (ticks / 192) * (60 / bpm); }
@@ -1138,7 +1177,7 @@ function getText() { return state.events.map(e => e.char).join(''); }
 // Editing model
 // ============================================================================
 function pushUndo() {
-  state.undoStack.push({ text: getText(), caret: state.caretIndex });
+  state.undoStack.push({ text: getText(), gaps: encodeGaps(), caret: state.caretIndex });
   if (state.undoStack.length > CONFIG.UNDO_LIMIT) state.undoStack.shift();
 }
 
@@ -1146,7 +1185,7 @@ function undo() {
   finishPresetTyping();
   const snap = state.undoStack.pop();
   if (!snap) return false;
-  setLetterText(snap.text, { caret: snap.caret });
+  setLetterText(snap.text, { caret: snap.caret, gaps: snap.gaps });
   persistToStorage();
   return true;
 }
@@ -1164,6 +1203,7 @@ function afterEdit() {
 
 // Insert text at the caret. One call is one undo step.
 //   opts.programmatic: inserted by a preset (no undo step, no preset flush)
+//   opts.typed: a single keystroke; its gap since the previous keystroke is recorded
 function insertText(text, opts = {}) {
   if (!opts.programmatic) finishPresetTyping();
   const chars = splitGraphemes(text);
@@ -1176,7 +1216,10 @@ function insertText(text, opts = {}) {
 
   const idx = Math.max(0, Math.min(state.events.length, state.caretIndex));
   const insertVisualIdx = countNonNewlineBefore(idx);
-  const newEvents = chars.map(ch => ({ char: ch, note: noteForChar(ch), x: 0, y: 0 }));
+  const newEvents = chars.map(ch => ({ char: ch, note: noteForChar(ch), gap: 0, x: 0, y: 0 }));
+  const tNow = clockNow();
+  if (opts.typed && newEvents.length === 1 && state.lastTypedAt != null) newEvents[0].gap = quantizeGap(tNow - state.lastTypedAt);
+  state.lastTypedAt = opts.typed ? tNow : null;
   state.events.splice(idx, 0, ...newEvents);
   textVersion++;
   state.caretIndex = idx + newEvents.length;
@@ -1286,13 +1329,16 @@ function deleteForward() {
 
 // Replace the whole letter without animation (restore, share links, import,
 // undo). Builds all spans in one fragment and lays them out once.
-function setLetterText(text, { caret } = {}) {
+function setLetterText(text, { caret, gaps } = {}) {
   const container = document.getElementById('textArea');
   if (!container) return;
   if (state.playback.isPlaying) stopPlayback();
   clearLetterBodies();
   container.querySelectorAll('.typed-letter, .note-sparkle').forEach(el => { gsap.killTweensOf(el); el.remove(); });
-  state.events = splitGraphemes(text).map(ch => ({ char: ch, note: noteForChar(ch), x: 0, y: 0 }));
+  const chars = splitGraphemes(text);
+  const g = decodeGaps(gaps, chars.length);
+  state.events = chars.map((ch, i) => ({ char: ch, note: noteForChar(ch), gap: g ? g[i] : 0, x: 0, y: 0 }));
+  state.lastTypedAt = null;
   textVersion++;
   state.caretIndex = caret == null ? state.events.length : Math.max(0, Math.min(state.events.length, caret));
   const frag = document.createDocumentFragment();
@@ -1324,10 +1370,10 @@ function setLetterText(text, { caret } = {}) {
 // input/composition events; editing keys come from keydown. The textarea is
 // emptied after every commit, so it never holds more than the pending text.
 function bindLetterInput(input) {
-  const commit = () => {
+  const commit = (typed = false) => {
     const value = input.value;
     input.value = '';
-    if (value) insertText(value);
+    if (value) insertText(value, { typed: typed && splitGraphemes(value).length === 1 });
   };
 
   input.addEventListener('compositionstart', () => {
@@ -1341,14 +1387,15 @@ function bindLetterInput(input) {
   });
   input.addEventListener('input', (e) => {
     if (state.composing || e.isComposing) return;
-    commit();
+    // A keystroke (not a paste, drop or autocorrect) records its timing.
+    commit(e.inputType === 'insertText');
   });
   // Soft keyboards that do not send a usable keydown for Backspace.
   input.addEventListener('beforeinput', (e) => {
     if (state.composing || e.isComposing || input.value) return;
     if (e.inputType === 'deleteContentBackward') { e.preventDefault(); deleteLast(); }
     else if (e.inputType === 'deleteContentForward') { e.preventDefault(); deleteForward(); }
-    else if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') { e.preventDefault(); insertText('\n'); }
+    else if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') { e.preventDefault(); insertText('\n', { typed: true }); }
     else if (e.inputType === 'historyUndo') { e.preventDefault(); undo(); }
   });
   input.addEventListener('keydown', handleKeyDown);
@@ -1379,7 +1426,7 @@ function handleKeyDown(ev) {
 
     if (ev.key === 'Backspace') { ev.preventDefault(); deleteLast(); return; }
     if (ev.key === 'Delete') { ev.preventDefault(); deleteForward(); return; }
-    if (ev.key === 'Enter') { ev.preventDefault(); insertText('\n'); return; }
+    if (ev.key === 'Enter') { ev.preventDefault(); insertText('\n', { typed: true }); return; }
     // Printable keys fall through to the textarea's input event.
   } catch (e) { console.error('handleKeyDown', e); }
 }
@@ -1418,6 +1465,7 @@ function clearAll({ suppressWelcome = false, recordUndo = true } = {}) {
   cancelInactivityPlayback();
   state.events = [];
   textVersion++;
+  state.lastTypedAt = null;
   state.caretIndex = 0;
   const container = document.getElementById('textArea');
   if (container) {
@@ -1460,6 +1508,7 @@ function buildMotionPoints(noteEvents) {
 }
 
 function stopPlayback() {
+  playRequest++; // cancels a start that is still waiting for audio
   const pb = state.playback;
   const ball = document.getElementById('ball');
   const trailLayer = document.getElementById('trailLayer');
@@ -1498,6 +1547,7 @@ function updateTransportUI(isPlaying) {
   if (scoreInd) scoreInd.classList.toggle('is-playing', isPlaying);
 }
 
+let playRequest = 0;
 async function togglePlayback() {
   try {
     if (state.playback.isPlaying) stopPlayback();
@@ -1513,8 +1563,13 @@ async function playSequence() {
   cancelInactivityPlayback();
   const schedule = buildSchedule();
   if (!schedule.notes.length) return;
+  // Only the latest request may start: two overlapping starts would both
+  // pass the await and the first one's notes could already be sounding.
+  const token = ++playRequest;
   if (!(await ensureAudio())) { toast('Audio is blocked. Click the page and try again.'); return; }
+  if (token !== playRequest) return;
   stopPlayback();
+  playRequest = token;
 
   const pb = state.playback;
   const bpm = currentBpm();
@@ -1876,6 +1931,14 @@ function applySettings(s) {
   if (typeof s.playheadStyle === 'string' && playheadPresets[s.playheadStyle]) setPlayheadStyle(s.playheadStyle);
   if (Number.isFinite(s.tempo)) setTempo(Math.max(0.5, Math.min(2, s.tempo)));
   if (Number.isFinite(s.reverb)) syncRange('reverbRange', Math.max(0, Math.min(100, s.reverb)));
+  if (s.rhythm === 'typed' || s.rhythm === 'even') setRhythm(s.rhythm);
+}
+
+function setRhythm(mode) {
+  state.rhythm = mode === 'even' ? 'even' : 'typed';
+  document.querySelectorAll('[data-rhythm]').forEach(c => c.setAttribute('aria-checked', String(c.dataset.rhythm === state.rhythm)));
+  if (state.playback.isPlaying) stopPlayback();
+  persistToStorage();
 }
 
 function syncRange(id, value) {
@@ -1938,6 +2001,7 @@ function settingsSnapshot() {
     align: state.align,
     tempo: state.tempo,
     reverb: state.reverbPct,
+    rhythm: state.rhythm,
   };
 }
 
@@ -1959,17 +2023,19 @@ function flushStorage() {
       ambient: state.ambient,
       // While a preset is typing, save the whole preset text.
       text: getText() + (state.presetJob ? state.presetJob.remaining.join('') : ''),
-      version: '4',
+      gaps: state.presetJob ? '' : encodeGaps(),
+      version: '5',
     };
     localStorage.setItem(CONFIG.STORAGE.KEY, JSON.stringify(data));
   } catch (_) {}
 }
 
-// Returns the saved text ('' if none). Settings are applied directly.
+// Returns { text, gaps } (text '' if none). Settings are applied directly.
+// Versions 3 and 4 have no gaps: those letters play even.
 function restoreFromStorage() {
   let data;
-  try { data = JSON.parse(localStorage.getItem(CONFIG.STORAGE.KEY) || 'null'); } catch (_) { return ''; }
-  if (!data || typeof data !== 'object') return '';
+  try { data = JSON.parse(localStorage.getItem(CONFIG.STORAGE.KEY) || 'null'); } catch (_) { return { text: '' }; }
+  if (!data || typeof data !== 'object') return { text: '' };
   applySettings(data);
   if (Number.isFinite(data.volumeDb)) syncRange('volumeRange', Math.max(-36, Math.min(0, data.volumeDb)));
   if (typeof data.ambient === 'boolean') {
@@ -1977,10 +2043,10 @@ function restoreFromStorage() {
     const t = document.getElementById('ambientToggle');
     if (t) t.checked = data.ambient;
   }
-  if (typeof data.text === 'string') return data.text;
+  if (typeof data.text === 'string') return { text: data.text, gaps: data.gaps };
   // Version 3 stored one object per character.
-  if (Array.isArray(data.events)) return data.events.map(e => (e && typeof e.char === 'string') ? e.char : '').join('');
-  return '';
+  if (Array.isArray(data.events)) return { text: data.events.map(e => (e && typeof e.char === 'string') ? e.char : '').join('') };
+  return { text: '' };
 }
 
 // ============================================================================
@@ -2004,9 +2070,11 @@ function encodeStateToHash() {
   const s = settingsSnapshot();
   const data = {
     t: s.theme, p: s.pattern, ps: s.paperSize, f: s.font, pal: s.palette,
-    i: s.instrument, ph: s.playheadStyle, a: s.align, tm: s.tempo, rv: s.reverb,
+    i: s.instrument, ph: s.playheadStyle, a: s.align, tm: s.tempo, rv: s.reverb, rh: s.rhythm,
     text: getText(),
   };
+  const gaps = encodeGaps();
+  if (gaps) data.g = gaps;
   try { return '#' + toBase64Url(JSON.stringify(data)); } catch (_) { return ''; }
 }
 
@@ -2028,7 +2096,8 @@ function copyShareLink() {
   } else fallback();
 }
 
-// Returns the shared text, or null when the hash holds no valid letter.
+// Returns { text, gaps }, or null when the hash holds no valid letter.
+// Links without `g` (older builds) have no recorded rhythm and play even.
 function decodeStateFromHash() {
   const hash = window.location.hash;
   if (!hash || hash.length < 2) return null;
@@ -2037,9 +2106,9 @@ function decodeStateFromHash() {
   if (!data || typeof data.text !== 'string') return null;
   applySettings({
     theme: data.t, pattern: data.p, paperSize: data.ps, font: data.f, palette: data.pal,
-    instrument: data.i, playheadStyle: data.ph, align: data.a, tempo: data.tm, reverb: data.rv,
+    instrument: data.i, playheadStyle: data.ph, align: data.a, tempo: data.tm, reverb: data.rv, rhythm: data.rh,
   });
-  return data.text;
+  return { text: data.text, gaps: data.g };
 }
 
 // ============================================================================
@@ -2119,7 +2188,7 @@ function setPlayheadStyle(style) {
 // ============================================================================
 function exportAsJson() {
   finishPresetTyping();
-  const data = { ...settingsSnapshot(), soundPreset: state.instrument, volumeDb: state.volumeDb, text: getText(), version: '4' };
+  const data = { ...settingsSnapshot(), soundPreset: state.instrument, volumeDb: state.volumeDb, text: getText(), gaps: encodeGaps(), version: '5' };
   downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'music-letter.json');
   toast('Score saved as JSON');
 }
@@ -2136,7 +2205,7 @@ function handleImportJson(ev) {
       if (text === null) throw new Error('no text');
       clearAll({ suppressWelcome: true });
       applySettings({ ...data, instrument: data.instrument || data.soundPreset });
-      setLetterText(text);
+      setLetterText(text, { gaps: typeof data.text === 'string' ? data.gaps : undefined });
       toast('Score loaded');
     } catch (_) { toast('Could not read that file'); }
     ev.target.value = '';
@@ -2457,6 +2526,9 @@ function bindChips() {
   document.querySelectorAll('.chip[data-pattern]').forEach(chip => {
     chip.addEventListener('click', () => { setPattern(chip.dataset.pattern); });
   });
+  document.querySelectorAll('.chip[data-rhythm]').forEach(chip => {
+    chip.addEventListener('click', () => { setRhythm(chip.dataset.rhythm); });
+  });
   document.querySelectorAll('.chip[data-playhead]').forEach(chip => {
     chip.addEventListener('click', () => { setPlayheadStyle(chip.dataset.playhead); });
   });
@@ -2662,14 +2734,24 @@ function init() {
       }
     });
     window.addEventListener('pagehide', flushStorage);
+    // A share link pasted into the address bar of an open tab only changes
+    // the hash; load it the same way as on page load.
+    window.addEventListener('hashchange', () => {
+      const shared = decodeStateFromHash();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (!shared) return;
+      clearAll({ suppressWelcome: true });
+      setLetterText(shared.text, { gaps: shared.gaps });
+      toast('Shared letter loaded. Press Play to hear it.');
+    });
 
     // Restore: saved letter first, then a share link in the URL replaces it.
-    let text = '';
-    try { text = restoreFromStorage(); } catch (_) {}
+    let saved = { text: '' };
+    try { saved = restoreFromStorage(); } catch (_) {}
     let fromLink = false;
     try {
       const shared = decodeStateFromHash();
-      if (shared !== null) { text = shared; fromLink = true; }
+      if (shared !== null) { saved = shared; fromLink = true; }
       // The link has been applied and is saved locally from now on; remove
       // it so that a reload does not throw away later edits.
       if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -2679,8 +2761,8 @@ function init() {
     setFont(targetFont);
     setPlayheadStyle(state.playheadStyle || 'kitten');
     restoring = false;
-    if (text) {
-      setLetterText(text);
+    if (saved.text) {
+      setLetterText(saved.text, { gaps: saved.gaps });
       clearWelcomeText();
       if (fromLink) toast('Shared letter loaded. Press Play to hear it.');
     } else {
@@ -2716,6 +2798,10 @@ window.MusicLetter = Object.freeze({
   playback: () => ({ audioReady: state.audioReady, isPlaying: state.playback.isPlaying, startAudioTime: state.playback.startAudioTime, bpm: currentBpm() }),
   shareUrl,
   caret: () => state.caretIndex,
+  gaps: () => state.events.map(e => e.gap || 0),
+  rhythm: () => state.rhythm,
+  // Tests drive gap timing with their own clock (milliseconds).
+  useClock: (fn) => { clockNow = typeof fn === 'function' ? fn : () => performance.now(); },
 });
 
 window.addEventListener('DOMContentLoaded', init);

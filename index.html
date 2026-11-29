@@ -16,12 +16,12 @@
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
 
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=EB+Garamond:ital@0;1&family=Merriweather&family=Lora:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Serif+Display&family=Libre+Baskerville&family=Great+Vibes&family=Pacifico&family=Dancing+Script&family=Cinzel+Decorative:wght@400;700&family=Playball&family=Lobster&family=Sacramento&family=Amatic+SC:wght@400;700&family=Caveat&family=Abril+Fatface&family=Berkshire+Swash&family=Shadows+Into+Light&family=Indie+Flower&family=Homemade+Apple&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=21" />
+    <link rel="stylesheet" href="./styles.css?v=22" />
 
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" defer></script>
-    <script src="./app.js?v=21" defer></script>
+    <script src="./app.js?v=22" defer></script>
   </head>
   <body>
     <a href="#letterInput" class="skip-link">Skip to the letter</a>
@@ -117,7 +117,7 @@
 
           <div id="textArea" class="text-area"></div>
           <div id="instructions" class="sr-only">
-            Each character you type sings a note; a space is a short rest and Enter starts a new line with a longer rest.
+            Each character you type sings a note, and the playback keeps the rhythm of your typing; a space is a silent beat and Enter starts a new line.
             Backspace deletes, arrow keys move the caret, Control or Command plus Z undoes, Control or Command plus Enter plays the letter.
           </div>
           <div id="trailLayer" class="trail-layer" aria-hidden="true"></div>
@@ -377,6 +377,13 @@
             </label>
             <input id="timingRange" class="range" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Playback tempo" />
           </div>
+          <div class="field">
+            <label class="field__label">Rhythm</label>
+            <div class="chip-row" id="rhythmChips" role="radiogroup" aria-label="Rhythm">
+              <button class="chip" data-rhythm="typed" role="radio" aria-checked="true">As typed</button>
+              <button class="chip" data-rhythm="even" role="radio" aria-checked="false">Even</button>
+            </div>
+          </div>
           <div class="field field--toggle">
             <label class="toggle">
               <input id="trailToggle" type="checkbox" />
@@ -463,7 +470,7 @@
         </div>
         <dl class="help__list">
           <div class="help__row"><dt><span class="kbd">a</span>–<span class="kbd">z</span></dt><dd>compose a letter &amp; note</dd></div>
-          <div class="help__row"><dt><span class="kbd">⏎</span></dt><dd>new line (a longer rest)</dd></div>
+          <div class="help__row"><dt><span class="kbd">⏎</span></dt><dd>new line</dd></div>
           <div class="help__row"><dt><span class="kbd">Space</span></dt><dd>a breath (silent rest)</dd></div>
           <div class="help__row"><dt><span class="kbd">⌫</span></dt><dd>delete before the caret</dd></div>
           <div class="help__row"><dt><span class="kbd">←</span><span class="kbd">→</span></dt><dd>move the caret</dd></div>
@@ -472,7 +479,7 @@
           <div class="help__row"><dt><span class="kbd">⌘/Ctrl</span>+<span class="kbd">S</span></dt><dd>copy share link</dd></div>
           <div class="help__row"><dt><span class="kbd">Esc</span></dt><dd>close overlays</dd></div>
         </dl>
-        <p class="help__footer">Digits, punctuation, accented letters, other scripts and emoji sing too; capitals sing a little louder. The same letter always plays the same melody. Your letter stays in this browser; a share link carries it in the URL and nothing is sent anywhere.</p>
+        <p class="help__footer">The notes come from the letters: digits, punctuation, accented letters, other scripts and emoji sing too, and capitals sing a little louder. The rhythm comes from how you typed (pasted text and the examples play evenly; the composer can switch to an even rhythm). Your letter and its rhythm stay in this browser; a share link carries both in the URL and nothing is sent anywhere.</p>
       </div>
     </div>
 
